@@ -244,3 +244,41 @@ def test_space_events_keep_outputs_visible_during_ai_compute(monkeypatch):
         "AI 思考時會保留棋盤" in str(component["props"].get("value", ""))
         for component in config["components"]
     )
+
+
+@pytest.mark.parametrize("failure", ["search", "render"])
+@pytest.mark.parametrize("human_first", [True, False])
+def test_interrupted_turn_can_be_retried_without_extra_stones(
+    monkeypatch, failure, human_first
+):
+    app = load_space_app_module(monkeypatch)
+    before = app.initial_state(human_first)
+    opening = "" if human_first else "3"
+    if opening:
+        before["position"], before["mask"] = app.game.from_moves(opening)
+        before["last_move"] = 3
+    original = before.copy()
+
+    def choose(_self, _state):
+        if failure == "search":
+            raise RuntimeError("interrupted")
+        return 4
+
+    def render(state, last_move):
+        if failure == "render":
+            raise RuntimeError("interrupted")
+        return None
+
+    monkeypatch.setattr(app.MCTS, "best_move", choose)
+    monkeypatch.setattr(app, "ai_win_prob", lambda state: 0.5)
+    monkeypatch.setattr(app, "render_board", render)
+    with pytest.raises(RuntimeError, match="interrupted"):
+        app.on_drop(2, before, 200)
+    assert before == original
+
+    monkeypatch.setattr(app.MCTS, "best_move", lambda self, state: 4)
+    monkeypatch.setattr(app, "render_board", lambda state, last_move: None)
+    _, after, _, status = app.on_drop(2, before, 200)
+    assert app.board_state(after) == app.game.from_moves(opening + "24")
+    assert "輪到你" in status
+    assert before == original
