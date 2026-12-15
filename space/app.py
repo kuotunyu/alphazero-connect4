@@ -415,6 +415,8 @@ def on_drop(col: int, s: dict, sims: int):
     state = board_state(s)
     if s["over"] or col not in game.legal_moves(state):
         return render_all(s)
+    # Keep the last displayed turn intact if search or rendering fails.
+    s = s.copy()
     s["position"], s["mask"] = game.play(state, col)
     s["last_move"] = col
     print(f"[game] ply {game.ply(board_state(s)):2d}  human -> col {col + 1}",
