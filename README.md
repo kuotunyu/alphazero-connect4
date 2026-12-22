@@ -77,11 +77,12 @@ alphazero_connect4_colab_train.ipynb  Colab A100 訓練薄封裝
 **本機（開發／驗證）**
 
 ```bash
+# 請用 Python 3.11 或 3.12：Pillow 13 需要 3.11 以上，cu121 的 Windows 版 torch 只到 3.12
 python -m venv .venv && .venv/Scripts/activate
 pip install torch --index-url https://download.pytorch.org/whl/cu121   # Windows CUDA
-pip install -e ".[dev]"
-pytest tests -q                      # 49 tests：36 既有 + 13 release-boundary
-python -m az.train --preset smoke    # ~40 分鐘 @ RTX 2070，驗證學習訊號
+pip install -e ".[dev]" gradio==6.34.0 pillow==13.0.0
+python -m pytest tests -q            # 49 tests：36 既有 + 13 release-boundary
+python -m az.train --preset smoke    # ~26 分鐘 @ RTX 2070，驗證學習訊號
 ```
 
 **Colab A100（正式重訓）**：開 [alphazero_connect4_colab_train.ipynb](alphazero_connect4_colab_train.ipynb)，加 `HF_TOKEN` secret，
@@ -164,6 +165,8 @@ python scripts/benchmark_solver_moves.py --positions 100 --budgets 50 200 800
 
 ![Hugging Face Space 對戰畫面](assets/space_screenshot.png)
 
+（截圖為舊版介面，圖中的「約 10 秒」是設計階段的估計；部署後實測約 2 秒。）
+
 本機試玩：`python scripts/run_space_local.py checkpoints/smoke/best.pt`
 
 ### Space 來源邊界與可重現發布
@@ -180,7 +183,7 @@ python scripts/benchmark_solver_moves.py --positions 100 --budgets 50 200 800
 可審核的發布準備流程（不會上傳）：
 
 ```bash
-python -m pip install -e ".[dev,hub]"
+python -m pip install -e ".[dev,hub]" gradio==6.34.0 pillow==13.0.0
 python -m pytest tests -q
 python scripts/deploy_space.py --dry-run
 ```
@@ -213,10 +216,10 @@ python scripts/deploy_space.py --dry-run
 - 40 局 arena 的單點勝率有 ~±8% 抽樣雜訊：Elo 曲線的鋸齒是統計噪音，趨勢才有意義；
   gating 也因此是粗篩（真 60% 的網約 31% 機率被擋下）——自我對弈用 latest 網，gating 只決定
   發佈權重，誤判不會累積傷害。
-- Elo 大約在 iteration 60~100 後進入平原（穩定在 ~1600 附近、vs 純 MCTS-200 錨點全勝），
-  之後的 iteration 主要是鞏固而非持續攀升——這與 Connect Four 狀態空間有限、160 sims 搜尋
-  在此規模下已接近能榨出的上限一致，不是訓練故障；要再往上推可能需要更大網路或更深搜尋，
-  而非單純拉長 iteration 數。
+- Elo 大約在 iteration 60~100 後進入平原（穩定在 ~1600 附近；最後 50 個 iteration 對純
+  MCTS-200 錨點平均勝率 98.8%，其中 26 個全勝）。這也受量測上限影響：40 局的勝率會截斷，
+  兩個錨點都全勝時最高只能算出 1625.6，所以平原不代表訓練故障，也不能證明棋力已到頂；
+  要分辨是否還在進步，需要更強的錨點。
 - 這次 FULL 訓練 150 個 iteration 實跑 7.92 小時，非常接近 `--max-hours 8` 的預算上限
   （對局變強後平均每局手數變多、自我對弈變慢）；若之後要一次訓練更多 iteration，預算需要
   對應調高，否則可能被時間上限提前打斷收尾。
