@@ -170,6 +170,7 @@ def test_space_ui_contract_is_large_type_compact_and_responsive(monkeypatch):
     launch_options = {}
     monkeypatch.setattr(app.demo, "launch", lambda **options: launch_options.update(options))
     app.launch_app()
+    assert launch_options["max_file_size"] == 1
     css = launch_options["css"]
     for rule in (
         "font-size: 20px",
