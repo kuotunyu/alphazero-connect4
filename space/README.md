@@ -4,7 +4,8 @@ emoji: 🔴
 colorFrom: red
 colorTo: yellow
 sdk: gradio
-sdk_version: 6.20.0
+sdk_version: 6.34.0
+python_version: "3.11"
 app_file: app.py
 pinned: false
 license: mit

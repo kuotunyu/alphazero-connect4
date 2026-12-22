@@ -15,6 +15,27 @@ from scripts.deploy_space import bundle_az
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def test_space_and_ci_use_the_same_python_gradio_and_pillow():
+    card = (ROOT / "space/README.md").read_text(encoding="utf-8").split("---", 2)[1]
+    requirements = (ROOT / "space/requirements.txt").read_text(encoding="utf-8")
+    ci = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+
+    def only(pattern, text):
+        found = re.findall(pattern, text, re.M)
+        assert len(found) == 1, (pattern, found)
+        return found[0]
+
+    # Without python_version the Hub picks its own default, and Pillow 13
+    # needs Python 3.11 or newer.
+    python = only(r'^python_version: "([\d.]+)"\s*$', card)
+    gradio = only(r"^sdk_version: ([\d.]+)\s*$", card)
+    pillow = only(r"^pillow==([\d.]+)\s*$", requirements)
+    assert python == only(r'python-version: "([\d.]+)"', ci)
+    assert tuple(map(int, python.split("."))) >= (3, 11)
+    assert gradio == only(r"\bgradio==([\d.]+)", ci)
+    assert pillow == only(r"\bpillow==([\d.]+)", ci)
+
+
 def load_model_assets_module():
     module_path = ROOT / "space" / "model_assets.py"
     spec = importlib.util.spec_from_file_location("space_model_assets", module_path)
