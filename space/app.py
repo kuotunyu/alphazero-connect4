@@ -476,7 +476,7 @@ with gr.Blocks(title="Connect4 Arena — AlphaZero") as demo:
                             elem_classes=["game-control"])
             new_game = gr.Button("開始新對局", variant="primary",
                                  elem_id="new-game")
-            gr.Markdown("AI 思考時會保留棋盤；困難模式約需 10 秒。",
+            gr.Markdown("AI 思考時會保留棋盤；困難模式需要幾秒。",
                         elem_id="thinking-note")
 
     outputs = [board, session, value_label, status]
