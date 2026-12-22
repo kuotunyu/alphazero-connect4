@@ -489,7 +489,9 @@ with gr.Blocks(title="Connect4 Arena — AlphaZero") as demo:
 
 def launch_app() -> None:
     # Keep the page as it was: no run history link or per-browser game log.
-    demo.launch(css=APP_CSS, run_history=False)
+    # The page takes no files, but Gradio always serves an upload route, so
+    # refuse any upload larger than one byte.
+    demo.launch(css=APP_CSS, run_history=False, max_file_size=1)
 
 
 if __name__ == "__main__":
