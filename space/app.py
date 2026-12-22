@@ -488,7 +488,8 @@ with gr.Blocks(title="Connect4 Arena — AlphaZero") as demo:
                   show_progress_on=status)
 
 def launch_app() -> None:
-    demo.launch(css=APP_CSS)
+    # Keep the page as it was: no run history link or per-browser game log.
+    demo.launch(css=APP_CSS, run_history=False)
 
 
 if __name__ == "__main__":
