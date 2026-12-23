@@ -81,7 +81,7 @@ alphazero_connect4_colab_train.ipynb  Colab A100 訓練薄封裝
 python -m venv .venv && .venv/Scripts/activate
 pip install torch --index-url https://download.pytorch.org/whl/cu121   # Windows CUDA
 pip install -e ".[dev]" gradio==6.34.0 pillow==13.0.0
-python -m pytest tests -q            # 49 tests：36 既有 + 13 release-boundary
+python -m pytest tests -q            # 51 tests：36 既有 + 15 release-boundary
 python -m az.train --preset smoke    # ~26 分鐘 @ RTX 2070，驗證學習訊號
 ```
 
