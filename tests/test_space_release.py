@@ -304,3 +304,62 @@ def test_interrupted_turn_can_be_retried_without_extra_stones(
     assert app.board_state(after) == app.game.from_moves(opening + "24")
     assert "輪到你" in status
     assert before == original
+
+
+def _contrast(first, second):
+    def luminance(colour):
+        channels = [int(colour[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+        linear = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+        return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+    low, high = sorted((luminance(first), luminance(second)))
+    return (high + 0.05) / (low + 0.05)
+
+
+def _palettes(css):
+    def read(selector):
+        body = css.split(f"\n{selector} {{\n", 1)[1].split("\n}", 1)[0]
+        return body, dict(re.findall(r"(--[\w-]+):\s*([^;]+);", body))
+
+    return read(":root"), read(":root body.dark")
+
+
+def test_space_text_is_readable_in_light_and_dark_mode(monkeypatch):
+    css = load_space_app_module(monkeypatch).APP_CSS
+    (_, light), (_, dark) = _palettes(css)
+
+    # The primary button keeps its orange in both modes.
+    assert set(light) - set(dark) == {"--az-orange"}
+    for colours in (light, dark):
+        for text, surface in (
+            ("--az-ink", "--az-surface"),
+            ("--az-ink", "--az-canvas"),
+            ("--az-muted", "--az-surface"),
+            ("--az-muted", "--az-canvas"),
+            ("--az-blue", "--az-canvas"),
+            ("--az-blue", "--az-blue-soft"),
+            ("--az-orange-ink", "--az-orange-soft"),
+        ):
+            assert _contrast(colours[text], colours[surface]) >= 4.5, (text, surface)
+        assert _contrast(colours["--az-focus"], colours["--az-surface"]) >= 3
+    assert dark["--body-background-fill"] == dark["--az-canvas"]
+    assert dark["--block-background-fill"] == dark["--az-surface"]
+    for ring in ("--checkbox-border-color", "--checkbox-border-color-hover"):
+        assert _contrast(dark[ring], dark["--az-surface"]) >= 3
+
+
+def test_space_colours_live_in_the_two_palettes(monkeypatch):
+    css = load_space_app_module(monkeypatch).APP_CSS
+    for body, _ in _palettes(css):
+        css = css.replace(body, "")
+
+    # White on orange, its hover, and the yellow player's bar suit both modes.
+    fixed = [
+        value
+        for value in re.findall(
+            r"(?<![\w-])(?:color|background|border[\w-]*|outline):\s*([^;]+);", css
+        )
+        if re.search(r"(?i)#[0-9a-f]{3,8}\b|\b(?:rgb|hsl)a?\(|\b(?:white|black)\b", value)
+    ]
+    assert fixed == ["#f2c94c !important", "#ffffff !important", "#c95408 !important"]
+    assert css.count(":root body.dark") == 1

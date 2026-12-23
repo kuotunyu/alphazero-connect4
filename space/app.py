@@ -38,6 +38,29 @@ APP_CSS = """
   --az-line: #c8ced8;
   --az-surface: #ffffff;
   --az-canvas: #f5f7f9;
+  --az-button-line: #b8c0cc;
+  --az-orange-ink: #943b07;
+  --az-focus: #0b6bcb;
+  --az-divider: #dfe3e9;
+}
+
+:root body.dark {
+  --az-ink: #e8edf5;
+  --az-muted: #b3bdcb;
+  --az-blue: #93bbf0;
+  --az-blue-soft: #1c2a3f;
+  --az-orange-soft: #38220f;
+  --az-line: #3b4658;
+  --az-surface: #171d27;
+  --az-canvas: #0f141b;
+  --az-button-line: #566277;
+  --az-orange-ink: #ffb884;
+  --az-focus: #6fb1ff;
+  --az-divider: #313b4b;
+  --body-background-fill: #0f141b;
+  --block-background-fill: #171d27;
+  --checkbox-border-color: #8796ae;
+  --checkbox-border-color-hover: #a9b6ca;
 }
 
 .gradio-container {
@@ -147,7 +170,7 @@ APP_CSS = """
   min-width: 0 !important;
   min-height: 52px !important;
   padding: 0 !important;
-  border: 1px solid #b8c0cc !important;
+  border: 1px solid var(--az-button-line) !important;
   border-radius: 4px !important;
   color: var(--az-ink) !important;
   background: var(--az-surface) !important;
@@ -157,14 +180,14 @@ APP_CSS = """
 
 .column-button:hover {
   border-color: var(--az-orange) !important;
-  color: #943b07 !important;
+  color: var(--az-orange-ink) !important;
   background: var(--az-orange-soft) !important;
 }
 
 .column-button:focus-visible,
 #new-game:focus-visible,
 .game-control input:focus-visible + span {
-  outline: 3px solid #0b6bcb !important;
+  outline: 3px solid var(--az-focus) !important;
   outline-offset: 2px;
 }
 
@@ -286,7 +309,7 @@ APP_CSS = """
 
 #thinking-note {
   padding-top: 10px;
-  border-top: 1px solid #dfe3e9;
+  border-top: 1px solid var(--az-divider);
 }
 
 #thinking-note p {
